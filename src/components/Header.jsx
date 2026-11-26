@@ -5,14 +5,9 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 
 export default function Header() {
-  const { user, logout } = useAuth()
+  const { user, role, logout } = useAuth()
   const { count } = useCart()
   const navigate = useNavigate()
-
-  async function handleLogout() {
-    await logout()
-    navigate('/')
-  }
 
   async function handleLogout() {
     await logout()
@@ -40,6 +35,18 @@ export default function Header() {
         <NavLink to="/favourites">
           Favourites
         </NavLink>
+
+        {role === 'vendor' && (
+          <NavLink to="/dashboard">Dashboard</NavLink>
+        )}
+
+        {role === 'admin' && (
+          <NavLink to="/admin">Admin</NavLink>
+        )}
+
+        {role === 'student' && (
+          <NavLink to="/become-vendor">Sell food</NavLink>
+        )}
       </nav>
       {user ? (
   <>

@@ -20,3 +20,15 @@ declaratively (React)?
     snapshot.exists() ? snapshot.data().items ?? [] : []
 
 This allows my favourites to stay updated even after refreshing or logging in from another browser.
+
+# Week 7 reflection
+1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+
+    allow write: if isAdmin()
+        || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+
+This rule allows admins and shop owners to edit menu items. Other users cannot edit them because they do not have permission.
+2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+Users can manage their own profiles, while admins can manage all profiles. Approved vendors can be viewed by users, but only the owner or admin can manage them. Everyone can view menu items, but only the owner or admin can edit them. Students can manage their own orders, vendors can manage their shop's orders, and admins can access all orders.
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+Hiding buttons only prevents students from seeing them. They can still try to change menu prices using the browser console. Firestore Security Rules prevent this by checking every request and rejecting users without permission.

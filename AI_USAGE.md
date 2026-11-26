@@ -30,3 +30,8 @@ but I reject it. Also because this lab doesn't have any code I asked the AI to e
 - What I asked for: step by step and explain and help to fix personal feature
 - What I kept, changed or rejected, and why: Kept the heart button and Favourite page but moved favourite storage from localStorage to Firestore.
 - One thing the AI got wrong and how I fixed it: The AI used outdated menu structure. I fixed it by retrieving menu items from Firestore.
+## Week 7
+- Tool(s):ChatGPT
+- What I asked for: step by step and explain. Help with adding user roles, vendor approval, the vendor dashboard, order management and Firestore security rules. I also asked for help fixing errors and testing the features.
+- What I kept, changed or rejected, and why: I used most of the code suggestions but made some changes to fit my existing project. I also tested each feature.
+- One thing the AI got wrong and how I fixed it: Some file paths and imports suggested by the AI did not match my project so I checked my files and corrected them until there is no errors.

@@ -13,6 +13,14 @@ import {
 
 import { db } from '../firebase.js'
 
+// Order statuses
+export const STATUSES = [
+  'Received',
+  'Preparing',
+  'Ready',
+  'Collected'
+]
+
 // One order per vendor in the cart, all in a single batch.
 export async function placeOrders(user, cart, details) {
   const byVendor = new Map()
@@ -34,16 +42,22 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+
+      // NEW: identify the vendor who owns this shop
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
+
       items: lines.map(({ item, qty }) => ({
         itemId: item.id,
         name: item.name,
         price: item.price,
         qty,
       })),
+
       total: lines.reduce(
         (sum, { item, qty }) => sum + item.price * qty,
         0
       ),
+
       status: 'Received',
       createdAt: serverTimestamp(),
     })
@@ -67,7 +81,6 @@ export function subscribeToMyOrders(uid, onData, onError) {
         ...d.data(),
       }))
 
-      // Newest orders first.
       orders.sort(
         (a, b) =>
           (b.createdAt?.toMillis?.() ?? Date.now()) -
@@ -80,8 +93,34 @@ export function subscribeToMyOrders(uid, onData, onError) {
   )
 }
 
+// NEW: Listen only to this vendor's orders.
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(
+    collection(db, 'orders'),
+    where('vendorOwnerUid', '==', ownerUid)
+  )
+
+  return onSnapshot(
+    q,
+    (s) =>
+      onData(
+        s.docs.map((d) => ({
+          id: d.id,
+          ...d.data()
+        }))
+      ),
+    onError
+  )
+}
+
+// NEW: Update order status.
+export const updateOrderStatus = (orderId, status) =>
+  updateDoc(
+    doc(db, 'orders', orderId),
+    { status }
+  )
+
 // Update only the pickup time.
-// Other order fields remain unchanged.
 export function changePickupTime(orderId, pickupTime) {
   return updateDoc(
     doc(db, 'orders', orderId),
