@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { validateCheckout } from '../validation.js'
 
 const MAHALLAHS = [
   'Ali', 'Aminah', 'Faruq', 'Asiah',
@@ -50,7 +51,7 @@ function CheckoutForm({ onPlaceOrder }) {
   function handleSubmit(event) {
     event.preventDefault() // stop the page reloading
 
-    const found = validate(values)
+    const found = validateCheckout(values)
     setErrors(found)
 
     // If found has no keys, call onPlaceOrder(values)

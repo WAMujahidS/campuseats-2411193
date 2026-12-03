@@ -35,3 +35,8 @@ but I reject it. Also because this lab doesn't have any code I asked the AI to e
 - What I asked for: step by step and explain. Help with adding user roles, vendor approval, the vendor dashboard, order management and Firestore security rules. I also asked for help fixing errors and testing the features.
 - What I kept, changed or rejected, and why: I used most of the code suggestions but made some changes to fit my existing project. I also tested each feature.
 - One thing the AI got wrong and how I fixed it: Some file paths and imports suggested by the AI did not match my project so I checked my files and corrected them until there is no errors.
+## Week 8
+- Tool(s):ChatGPT
+- What I asked for: step by step and explain. Help with improving the app, doing tests, and setting up Firebase Hosting.
+- What I kept, changed or rejected, and why: I followed most of the suggestions and made some changes to fit my existing code. The changes helped make the app work better and easier to test.
+- One thing the AI got wrong and how I fixed it: -

@@ -32,3 +32,11 @@ This rule allows admins and shop owners to edit menu items. Other users cannot e
 Users can manage their own profiles, while admins can manage all profiles. Approved vendors can be viewed by users, but only the owner or admin can manage them. Everyone can view menu items, but only the owner or admin can edit them. Students can manage their own orders, vendors can manage their shop's orders, and admins can access all orders.
 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 Hiding buttons only prevents students from seeing them. They can still try to change menu prices using the browser console. Firestore Security Rules prevent this by checking every request and rejecting users without permission.
+
+# Week 8 reflection
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+I tested a few parts of my app to make sure everything was working properly. I checked the checkout form, menu cards and login protection to see if they behaved as expected. I also tested the favourite feature to make sure I could add and remove items without any problems. These tests could help catch issues like missing information, buttons not working or users accessing pages without logging in. In total, all 12 tests passed.
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+After finishing the changes, I moved on to putting my app online using Firebase. I ran npm run build and then npm run deploy to upload the project. I had a small issue with the Firebase configuration, but I managed to fix it by updating the firebase.json file. After trying again, the deployment worked successfully. My live website is https://campuseats-2411193.web.app/.
+3. One decision from Weeks 5–8 you would make differently now, and why.
+I think I would organise my code better from the beginning. As I kept adding features, the project grew and it got harder to keep track of where everything lived. I also lost a lot of time chasing down errors that piled up along the way. Next time, I'd test more often and work in smaller steps, so problems show up early and the whole process feels less overwhelming.

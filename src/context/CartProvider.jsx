@@ -1,8 +1,10 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
+
+import { toggleFavourite as toggleFavouritePure } from '../features.js'
 
 import {
   subscribeToFavourites,
@@ -18,7 +20,7 @@ export default function CartProvider({ children }) {
     []
   )
 
-  // Favourites are now stored in Firestore.
+  // Favourites are stored in Firestore.
   const [favourites, setFavourites] = useState([])
   const [favouritesError, setFavouritesError] = useState(null)
 
@@ -41,17 +43,8 @@ export default function CartProvider({ children }) {
     return unsubscribe
   }, [user])
 
-  const count = cart.reduce(
-    (sum, line) => sum + line.qty,
-    0
-  )
-
-  const total = cart.reduce(
-    (sum, line) => sum + line.item.price * line.qty,
-    0
-  )
-
-  function addToCart(item) {
+  // Add an item to the cart.
+  const addToCart = useCallback((item) => {
     setCart((previous) => {
       const existing = previous.find(
         (line) => line.item.id === item.id
@@ -67,9 +60,10 @@ export default function CartProvider({ children }) {
 
       return [...previous, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
-  function changeQty(itemId, delta) {
+  // Change item quantity.
+  const changeQty = useCallback((itemId, delta) => {
     setCart((previous) =>
       previous
         .map((line) =>
@@ -79,45 +73,72 @@ export default function CartProvider({ children }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [setCart])
 
-  function removeFromCart(itemId) {
+  // Remove an item from the cart.
+  const removeFromCart = useCallback((itemId) => {
     setCart((previous) =>
       previous.filter((line) => line.item.id !== itemId)
     )
-  }
+  }, [setCart])
 
   // Add or remove an item from Firestore favourites.
-  function toggleFavourite(itemId, vendorId) {
+  const toggleFavourite = useCallback((itemId, vendorId) => {
     if (!user) return
-
-    const existing = favourites.some(
-      (item) =>
-        item.itemId === itemId &&
-        item.vendorId === vendorId
-    )
 
     const favouriteItem = { itemId, vendorId }
 
+    // Use the pure function to determine the next favourite state.
+    const nextFavourites = toggleFavouritePure(
+      favourites,
+      favouriteItem
+    )
+
+    const isFavourite =
+      nextFavourites.length < favourites.length
+
+    // Update Firestore.
     toggleFavouriteInFirestore(
       user.uid,
       favouriteItem,
-      existing
+      isFavourite
     ).catch((err) => {
       setFavouritesError(err.message)
       console.error('Favourite update failed:', err)
     })
-  }
+  }, [user, favourites])
 
   // Clear the cart after successfully placing an order.
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  const value = useMemo(() => ({
+  // Calculate cart information and memoize the context value.
+  const value = useMemo(() => {
+    const count = cart.reduce(
+      (sum, line) => sum + line.qty,
+      0
+    )
+
+    const total = cart.reduce(
+      (sum, line) => sum + line.item.price * line.qty,
+      0
+    )
+
+    return {
+      cart,
+      count,
+      total,
+      favourites,
+      favouritesError,
+      toggleFavourite,
+      addToCart,
+      changeQty,
+      removeFromCart,
+      clearCart,
+    }
+  }, [
     cart,
-    count,
-    total,
     favourites,
     favouritesError,
     toggleFavourite,
@@ -125,13 +146,6 @@ export default function CartProvider({ children }) {
     changeQty,
     removeFromCart,
     clearCart,
-  }), [
-    cart,
-    count,
-    total,
-    favourites,
-    favouritesError,
-    user,
   ])
 
   return (
